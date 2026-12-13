@@ -43,6 +43,9 @@ public class Player extends Entity {
         worldY = gp.tileSize * 21;
         speed = 4;
         direction = "down";
+
+        maxLife = 6; // 3 corazones (1 unidad = medio corazon)
+        life = maxLife;
     }
 
     public void getPlayerImage() {
