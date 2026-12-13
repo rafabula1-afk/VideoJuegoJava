@@ -1,6 +1,6 @@
 package main;
 
-import object.OBJ_Key;
+import entity.NPC_OldMan;
 
 public class AssetSetter {
 
@@ -11,17 +11,13 @@ public class AssetSetter {
     }
 
     public void setObject() {
+        // Sin objetos por ahora: se agregarán en la segunda mitad del juego
+    }
 
-        gp.obj[0] = new OBJ_Key(gp);
-        gp.obj[0].worldX = 23 * gp.tileSize;
-        gp.obj[0].worldY = 7 * gp.tileSize;
+    public void setNPC() {
 
-        gp.obj[1] = new OBJ_Key(gp);
-        gp.obj[1].worldX = 23 * gp.tileSize;
-        gp.obj[1].worldY = 40 * gp.tileSize;
-
-        gp.obj[2] = new OBJ_Key(gp);
-        gp.obj[2].worldX = 38 * gp.tileSize;
-        gp.obj[2].worldY = 8 * gp.tileSize;
+        gp.npc[0] = new NPC_OldMan(gp);
+        gp.npc[0].worldX = gp.tileSize * 21;
+        gp.npc[0].worldY = gp.tileSize * 21;
     }
 }

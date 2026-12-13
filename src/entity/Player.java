@@ -1,28 +1,25 @@
 package entity;
 
 import java.awt.Graphics2D;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.awt.Rectangle;
 
 import main.GamePanel;
 import main.KeyHandler;
-import main.UtilityTool;
 
 
 public class Player extends Entity {
     
-    GamePanel gp;
     KeyHandler keyH;
 
     public final int screenX;
     public final int screenY;
-    public int hasKey = 0;
     int standCounter = 0;
+    Entity talkingNPC = null;
 
     public Player(GamePanel gp, KeyHandler keyH) {
-        this.gp = gp;
+        super(gp);
+
         this.keyH = keyH;
 
         screenX = gp.screenWidth/2 - (gp.tileSize/2);
@@ -50,29 +47,14 @@ public class Player extends Entity {
 
     public void getPlayerImage() {
 
-        up1 = setup("PlayerUp1");
-        up2 = setup("PlayerUp2");
-        down1 = setup("PlayerDown1");
-        down2 = setup("PlayerDown2");
-        left1 = setup("PlayerStaticLeft");
-        left2 = setup("PlayerLeft");
-        right1 = setup("PlayerStaticRight");
-        right2 = setup("PlayerRight");
-    }
-
-    public BufferedImage setup(String imageName) {
-
-        UtilityTool uTool = new UtilityTool();
-        BufferedImage image = null;
-
-        try {
-            image = ImageIO.read(getClass().getResourceAsStream("/res/player/" + imageName + ".png"));
-            image = uTool.scaleImage(image, gp.tileSize, gp.tileSize);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        return image;
+        up1 = setup("res/player/PlayerUp1");
+        up2 = setup("res/player/PlayerUp2");
+        down1 = setup("res/player/PlayerDown1");
+        down2 = setup("res/player/PlayerDown2");
+        left1 = setup("res/player/PlayerStaticLeft");
+        left2 = setup("res/player/PlayerLeft");
+        right1 = setup("res/player/PlayerStaticRight");
+        right2 = setup("res/player/PlayerRight");
     }
 
     public void update() {
@@ -98,6 +80,10 @@ public class Player extends Entity {
             //Check Object Collision
             int objIndex = gp.cChecker.checkObject(this, true);
             pickUpObject(objIndex);
+
+            //Check NPC Collision
+            int npcIndex = gp.cChecker.checkEntity(this, gp.npc);
+            interactNPC(npcIndex);
 
             //If collision is false, player can move
             if (collisionOn == false){
@@ -144,29 +130,33 @@ public class Player extends Entity {
     public void pickUpObject(int i) {
 
         if (i != 999) {
+            // Interacciones con objetos: pendiente para la segunda mitad del juego
+        }
+    }
 
-            String objectName = gp.obj[i].name;
+    public void interactNPC(int i) {
 
-            switch (objectName) {
-                case "Key":
-                    hasKey++;
-                    gp.obj[i] = null;
-                    gp.playSE(1);
-                    break;
-
-                case "Door":
-                    if (hasKey > 0) {
-                        gp.obj[i] = null;
-                        hasKey--;
-                        gp.playSE(3);
-                    }
-                    break;
-
-                case "Chest":
-                    gp.obj[i] = null;
-                    gp.playSE(4);
-                    break;
+        if (i != 999) {
+            if (gp.keyH.enterPressed == true) {
+                talkingNPC = gp.npc[i];
+                gp.gameState = gp.dialogueState;
+                talkingNPC.speak();
             }
+        }
+
+        gp.keyH.enterPressed = false;
+    }
+
+    public void advanceDialogue() {
+
+        if (talkingNPC != null && talkingNPC.hasMoreDialogues()) {
+            talkingNPC.speak();
+        } else {
+            if (talkingNPC != null) {
+                talkingNPC.resetDialogue();
+                talkingNPC = null;
+            }
+            gp.gameState = gp.playState;
         }
     }
 

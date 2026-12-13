@@ -1,0 +1,68 @@
+package entity;
+
+import java.util.Random;
+
+import main.GamePanel;
+
+public class NPC_OldMan extends Entity {
+
+    public NPC_OldMan(GamePanel gp) {
+        super(gp);
+
+        direction = "down";
+        speed = 1;
+
+        getImage();
+        setDialogue();
+    }
+
+    public void getImage() {
+
+        up1 = setup("res/npc/OldManUp1");
+        up2 = setup("res/npc/OldManUp2");
+        down1 = setup("res/npc/OldManDown1");
+        down2 = setup("res/npc/OldManDown2");
+        left1 = setup("res/npc/OldManLeft1");
+        left2 = setup("res/npc/OldManLeft2");
+        right1 = setup("res/npc/OldManRight1");
+        right2 = setup("res/npc/OldManRight2");
+    }
+
+    public void setDialogue() {
+
+        dialogues[0] = "Hello, boy!\nI am an old man.\nI have a task for you.";
+        dialogues[1] = "Find the treasure!\nIt is hidden somewhere\nin this world.";
+    }
+
+    @Override
+    public void speak() {
+        super.speak();
+    }
+
+    @Override
+    public void setAction() {
+
+        actionLockCounter++;
+
+        if (actionLockCounter == 120) {
+
+            Random random = new Random();
+            int i = random.nextInt(100) + 1; // 1 to 100
+
+            if (i <= 25) {
+                direction = "up";
+            }
+            if (i > 25 && i <= 50) {
+                direction = "down";
+            }
+            if (i > 50 && i <= 75) {
+                direction = "left";
+            }
+            if (i > 75 && i <= 100) {
+                direction = "right";
+            }
+
+            actionLockCounter = 0;
+        }
+    }
+}
