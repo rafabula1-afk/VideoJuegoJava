@@ -3,14 +3,17 @@ package object;
 import java.io.IOException;
 import javax.imageio.ImageIO;
 
+import main.GamePanel;
+
 public class OBJ_Key extends SuperObject {
 
-    public OBJ_Key() {
+    public OBJ_Key(GamePanel gp) {
 
         name = "Key";
 
         try {
             image = ImageIO.read(getClass().getResourceAsStream("/res/objects/key.png"));
+            image = uTool.scaleImage(image, gp.tileSize, gp.tileSize);
         } catch (IOException e) {
             e.printStackTrace();
         }

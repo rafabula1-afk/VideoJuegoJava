@@ -8,6 +8,7 @@ import java.awt.Rectangle;
 
 import main.GamePanel;
 import main.KeyHandler;
+import main.UtilityTool;
 
 
 public class Player extends Entity {
@@ -18,6 +19,7 @@ public class Player extends Entity {
     public final int screenX;
     public final int screenY;
     public int hasKey = 0;
+    int standCounter = 0;
 
     public Player(GamePanel gp, KeyHandler keyH) {
         this.gp = gp;
@@ -36,7 +38,7 @@ public class Player extends Entity {
         solidAreaDefaultY = solidArea.y;
 
         setDefaultValues();
-        getPLayerImage();
+        getPlayerImage();
     }
 
     public void setDefaultValues() {
@@ -46,21 +48,31 @@ public class Player extends Entity {
         direction = "down";
     }
 
-    public void getPLayerImage() {
-        
-        try {
-            up1 = ImageIO.read(getClass().getResourceAsStream("/res/player/PlayerUp1.png"));
-            up2 = ImageIO.read(getClass().getResourceAsStream("/res/player/PlayerUp2.png"));
-            down1 = ImageIO.read(getClass().getResourceAsStream("/res/player/PlayerDown1.png"));
-            down2 = ImageIO.read(getClass().getResourceAsStream("/res/player/PlayerDown2.png"));
-            left1 = ImageIO.read(getClass().getResourceAsStream("/res/player/PlayerStaticLeft.png"));
-            left2 = ImageIO.read(getClass().getResourceAsStream("/res/player/PlayerLeft.png"));
-            right1 = ImageIO.read(getClass().getResourceAsStream("/res/player/PlayerStaticRight.png"));
-            right2 = ImageIO.read(getClass().getResourceAsStream("/res/player/PlayerRight.png"));
+    public void getPlayerImage() {
 
+        up1 = setup("PlayerUp1");
+        up2 = setup("PlayerUp2");
+        down1 = setup("PlayerDown1");
+        down2 = setup("PlayerDown2");
+        left1 = setup("PlayerStaticLeft");
+        left2 = setup("PlayerLeft");
+        right1 = setup("PlayerStaticRight");
+        right2 = setup("PlayerRight");
+    }
+
+    public BufferedImage setup(String imageName) {
+
+        UtilityTool uTool = new UtilityTool();
+        BufferedImage image = null;
+
+        try {
+            image = ImageIO.read(getClass().getResourceAsStream("/res/player/" + imageName + ".png"));
+            image = uTool.scaleImage(image, gp.tileSize, gp.tileSize);
         } catch (IOException e) {
             e.printStackTrace();
         }
+
+        return image;
     }
 
     public void update() {
@@ -117,6 +129,14 @@ public class Player extends Entity {
                 spriteCounter = 0;
             }
         }
+        else {
+            standCounter++;
+
+            if (standCounter == 20) {
+                spriteNum = 1;
+                standCounter = 0;
+            }
+        }
 
 
     }
@@ -132,7 +152,6 @@ public class Player extends Entity {
                     hasKey++;
                     gp.obj[i] = null;
                     gp.playSE(1);
-                    gp.ui.showMessage("You got a key!");
                     break;
 
                 case "Door":
@@ -140,15 +159,11 @@ public class Player extends Entity {
                         gp.obj[i] = null;
                         hasKey--;
                         gp.playSE(3);
-                        gp.ui.showMessage("You opened the door!");
-                    } else {
-                        gp.ui.showMessage("You need a key!");
                     }
                     break;
 
                 case "Chest":
-                    gp.ui.gameFinished = true;
-                    gp.stopMusic();
+                    gp.obj[i] = null;
                     gp.playSE(4);
                     break;
             }
@@ -194,7 +209,7 @@ public class Player extends Entity {
                 break;
         }
 
-        g2.drawImage(image, screenX, screenY, gp.tileSize, gp.tileSize, null);
+        g2.drawImage(image, screenX, screenY, null);
 
     }
 }

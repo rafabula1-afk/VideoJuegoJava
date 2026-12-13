@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 
 import main.GamePanel;
+import main.UtilityTool;
 
 public class TileManager {
     
@@ -18,36 +19,47 @@ public class TileManager {
     public TileManager(GamePanel gp) {
         this.gp = gp;
 
-        tile = new Tile[10];
+        tile = new Tile[50];
         mapTileNum = new int[gp.maxWorldCol][gp.maxWorldRow];
         
         getTileImage();
-        loadMap("/res/maps/world01.txt");
+        loadMap("/res/maps/worldV2.txt");
     }
 
     public void getTileImage() {
+
+        // PLACEHOLDER (0-9)
+        for (int i = 0; i < 10; i++) {
+            setup(i, "grass00", false);
+        }
+
+        setup(10, "grass00", false);
+        setup(11, "grass01", false);
+
+        // WATER 12-25
+        for (int i = 12; i <= 25; i++) {
+            setup(i, "water" + String.format("%02d", i - 12), true);
+        }
+
+        // ROAD 26-38
+        for (int i = 26; i <= 38; i++) {
+            setup(i, "road" + String.format("%02d", i - 26), false);
+        }
+
+        setup(39, "earth", false);
+        setup(40, "wall", true);
+        setup(41, "tree", true);
+    }
+
+    public void setup(int index, String imageName, boolean collision) {
+
+        UtilityTool uTool = new UtilityTool();
+
         try {
-            tile[0] = new Tile();
-            tile[0].image = ImageIO.read(getClass().getResourceAsStream("/res/tiles/GrassTile.png"));
-
-            tile[1] = new Tile();
-            tile[1].image = ImageIO.read(getClass().getResourceAsStream("/res/tiles/StoneWall.png"));
-            tile[1].collision = true;
-
-            tile[2] = new Tile();
-            tile[2].image = ImageIO.read(getClass().getResourceAsStream("/res/tiles/WaterTile.png"));
-            tile[2].collision = true;
-
-            tile[3] = new Tile();
-            tile[3].image = ImageIO.read(getClass().getResourceAsStream("/res/tiles/DirtTile.png"));
-
-            tile[4] = new Tile();
-            tile[4].image = ImageIO.read(getClass().getResourceAsStream("/res/tiles/TreeTile.png"));
-            tile[4].collision = true;
-
-            tile[5] = new Tile();
-            tile[5].image = ImageIO.read(getClass().getResourceAsStream("/res/tiles/SandTile.png"));
-
+            tile[index] = new Tile();
+            tile[index].image = ImageIO.read(getClass().getResourceAsStream("/res/tiles/" + imageName + ".png"));
+            tile[index].image = uTool.scaleImage(tile[index].image, gp.tileSize, gp.tileSize);
+            tile[index].collision = collision;
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -55,34 +67,43 @@ public class TileManager {
 
     public void loadMap(String filePath) {
 
-        try {
-
-            InputStream is = getClass().getResourceAsStream(filePath);
-            BufferedReader br = new BufferedReader(new InputStreamReader(is));
+        try (InputStream is = getClass().getResourceAsStream(filePath);
+             BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
 
             int col = 0;
             int row = 0;
-            
+
             while (col < gp.maxWorldCol && row < gp.maxWorldRow) {
 
                 String line = br.readLine();
 
-                while (col < gp.maxWorldCol) {
+                if (line == null) {
+                    break;
+                }
 
-                    String numbers[] = line.split(" ");
+                // Quita \r de CRLF y espacios sobrantes al final
+                line = line.trim();
+
+                if (line.isEmpty()) {
+                    continue;
+                }
+
+                String numbers[] = line.split(" ");
+
+                while (col < gp.maxWorldCol && col < numbers.length) {
                     int num = Integer.parseInt(numbers[col]);
 
                     mapTileNum[col][row] = num;
                     col++;
                 }
-                if (col == gp.maxWorldCol) {
-                    col = 0;
-                    row++;
-                }
+
+                // Siguiente renglón (aunque la fila haya venido incompleta)
+                col = 0;
+                row++;
             }
 
         } catch (IOException e) {
-
+            e.printStackTrace();
         }
     }
 
@@ -105,7 +126,7 @@ public class TileManager {
                 worldY + gp.tileSize > gp.player.worldY - gp.player.screenY &&
                 worldY - gp.tileSize < gp.player.worldY + gp.player.screenY) {
                 
-                g2.drawImage(tile[tileNum].image, screenX, screenY, gp.tileSize, gp.tileSize, null);
+                g2.drawImage(tile[tileNum].image, screenX, screenY, null);
             }
 
             worldCol++;
